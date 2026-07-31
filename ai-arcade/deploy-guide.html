@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Arcade 部署教程 — 从零到上线，小白也能搞定</title>
+<style>
+/* ============================================================
+   设计系统
+   ============================================================ */
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-alt: #f0f1f7;
+  --ink: #1a1b2e;
+  --muted: #6b7280;
+  --primary: #6366f1;
+  --primary-light: #eef2ff;
+  --accent: #8b5cf6;
+  --success: #10b981;
+  --success-light: #ecfdf5;
+  --warning: #f59e0b;
+  --warning-light: #fffbeb;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --code-bg: #1e1e2e;
+  --code-text: #cdd6f4;
+  --border: #e5e7eb;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.08), 0 3px 10px rgba(0,0,0,0.04);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   布局
+   ============================================================ */
+.wrapper {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ============================================================
+   顶部 Hero
+   ============================================================ */
+.hero {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+  color: #fff;
+  padding: 56px 20px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+  background-size: 30px 30px;
+  pointer-events: none;
+}
+.hero h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  position: relative;
+  margin-bottom: 12px;
+}
+.hero .subtitle {
+  font-size: 17px;
+  opacity: 0.92;
+  position: relative;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.hero .badges {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: relative;
+}
+.hero .badge {
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   进度导航
+   ============================================================ */
+.toc {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.toc-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.toc-inner::-webkit-scrollbar { height: 4px; }
+.toc-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.toc a {
+  flex-shrink: 0;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 100px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.toc a:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.toc a .num {
+  display: inline-block;
+  width: 20px; height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  font-size: 11px;
+  margin-right: 6px;
+}
+
+/* ============================================================
+   内容区
+   ============================================================ */
+.content {
+  padding: 40px 0 80px;
+}
+
+/* ---- 章节标题 ---- */
+.section {
+  margin-bottom: 56px;
+  scroll-margin-top: 70px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.section-number {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+}
+.section-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.section-header .step-label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ---- 普通段落 ---- */
+.content p {
+  margin-bottom: 16px;
+}
+.content p:last-child { margin-bottom: 0; }
+
+/* ---- 强调文字 ---- */
+strong { font-weight: 700; color: var(--ink); }
+.content strong { color: var(--primary); }
+
+/* ============================================================
+   步骤卡片
+   ============================================================ */
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+.step-card:hover { box-shadow: var(--shadow-lg); }
+
+.step-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step-card h3 .icon {
+  font-size: 22px;
+}
+
+.step-card ol, .step-card ul {
+  padding-left: 20px;
+  margin-bottom: 12px;
+}
+.step-card li {
+  margin-bottom: 10px;
+  line-height: 1.8;
+}
+.step-card li:last-child { margin-bottom: 0; }
+
+/* ============================================================
+   代码块
+   ============================================================ */
+.code-block {
+  background: var(--code-bg);
+  border-radius: var(--radius-sm);
+  margin: 16px 0;
+  overflow: hidden;
+  position: relative;
+}
+.code-block .code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: rgba(0,0,0,0.2);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.code-block .code-label {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+.code-block .copy-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: #cdd6f4;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+.code-block .copy-btn:hover { background: rgba(255,255,255,0.2); }
+.code-block .copy-btn.copied { background: var(--success); color: #fff; }
+.code-block pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.code-block pre::-webkit-scrollbar { height: 4px; }
+.code-block pre::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+.code-block code {
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+  font-size: 14px;
+  color: var(--code-text);
+  line-height: 1.6;
+  white-space: pre;
+}
+
+/* 行内代码 */
+.content code, .step-card code, .callout code, td code {
+  background: var(--surface-alt);
+  color: var(--primary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-weight: 600;
+}
+
+/* ============================================================
+   提示框
+   ============================================================ */
+.callout {
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin: 16px 0;
+  border-left: 4px solid;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.callout .callout-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+.callout .callout-body { flex: 1; }
+.callout .callout-body p { margin-bottom: 6px; }
+.callout .callout-body p:last-child { margin-bottom: 0; }
+.callout .callout-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+.callout.tip {
+  background: var(--success-light);
+  border-color: var(--success);
+}
+.callout.tip .callout-title { color: #047857; }
+
+.callout.warning {
+  background: var(--warning-light);
+  border-color: var(--warning);
+}
+.callout.warning .callout-title { color: #b45309; }
+
+.callout.danger {
+  background: var(--danger-light);
+  border-color: var(--danger);
+}
+.callout.danger .callout-title { color: #b91c1c; }
+
+.callout.info {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+.callout.info .callout-title { color: #4338ca; }
+
+/* ============================================================
+   流程图
+   ============================================================ */
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 28px 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.flow-step {
+  flex: 1;
+  min-width: 140px;
+  max-width: 160px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 12px;
+  text-align: center;
+  position: relative;
+  transition: all 0.2s;
+}
+.flow-step:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.flow-step .flow-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.flow-step .flow-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.flow-step .flow-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--primary);
+  font-size: 20px;
+  padding: 0 4px;
+}
+
+/* ============================================================
+   前置条件清单
+   ============================================================ */
+.checklist {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 20px 0;
+  box-shadow: var(--shadow);
+}
+.checklist h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.checklist-item:last-child { border-bottom: none; }
+.checklist-item .check-icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+  color: transparent;
+  transition: all 0.2s;
+}
+.checklist-item.done .check-icon {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.checklist-item .check-text { flex: 1; font-size: 15px; }
+.checklist-item .check-text .check-link {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.checklist-item .check-text .check-link:hover { text-decoration: underline; }
+
+/* ============================================================
+   环境变量表格
+   ============================================================ */
+.env-table-wrap {
+  overflow-x: auto;
+  margin: 16px 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+table.env-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 600px;
+}
+table.env-table th {
+  background: var(--surface-alt);
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 700;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+table.env-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.env-table tr:last-child td { border-bottom: none; }
+table.env-table .var-name {
+  font-family: "SF Mono", "Fira Code", monospace;
+  color: var(--primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+table.env-table .var-required {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+}
+table.env-table .var-required.yes {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+table.env-table .var-required.no {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* ============================================================
+   模拟界面截图
+   ============================================================ */
+.mockup {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 20px 0;
+  box-shadow: var(--shadow-lg);
+}
+.mockup-browser {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-alt);
+}
+.mockup-browser .dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+}
+.mockup-browser .dot.red { background: #ff5f57; }
+.mockup-browser .dot.yellow { background: #ffbd2e; }
+.mockup-browser .dot.green { background: #28ca42; }
+.mockup-browser .url-bar {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: "SF Mono", monospace;
+  margin-left: 8px;
+}
+.mockup-body {
+  padding: 24px;
+}
+.mockup-body .mockup-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--ink);
+}
+.mockup-zeabur {
+  font-size: 14px;
+}
+.mockup-zeabur .zeabur-nav {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.mockup-zeabur .zeabur-nav span {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+.mockup-zeabur .zeabur-nav span.active {
+  color: var(--primary);
+  border-bottom: 2px solid var(--primary);
+  padding-bottom: 10px;
+  margin-bottom: -13px;
+}
+.mockup-zeabur .zeabur-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 16px 0 8px;
+}
+.mockup-zeabur .env-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 60px;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.mockup-zeabur .env-row .ek {
+  font-family: "SF Mono", monospace;
+  color: var(--primary);
+  font-weight: 600;
+}
+.mockup-zeabur .env-row .ev {
+  color: var(--muted);
+  font-family: "SF Mono", monospace;
+}
+.mockup-zeabur .env-row .badge-sm {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 100px;
+  text-align: center;
+}
+.mockup-zeabur .env-row .badge-sm.req { background: var(--danger-light); color: var(--danger); }
+.mockup-zeabur .env-row .badge-sm.opt { background: var(--surface-alt); color: var(--muted); }
+
+.mockup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+.mockup-btn:hover { background: #5558e0; }
+
+/* ============================================================
+   折叠面板 (FAQ)
+   ============================================================ */
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.faq-item summary {
+  padding: 16px 20px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item .faq-answer {
+  padding: 0 20px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ============================================================
+   底部
+   ============================================================ */
+.footer {
+  background: var(--ink);
+  color: rgba(255,255,255,0.7);
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 14px;
+}
+.footer a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.footer a:hover { text-decoration: underline; }
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 640px) {
+  .hero h1 { font-size: 24px; }
+  .hero .subtitle { font-size: 15px; }
+  .section-header h2 { font-size: 20px; }
+  .flow { flex-direction: column; align-items: center; }
+  .flow-arrow { transform: rotate(90deg); padding: 4px 0; }
+  .step-card { padding: 18px; }
+  .code-block code { font-size: 13px; }
+  .mockup-zeabur .env-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     Hero
+     ============================================================ -->
+<header class="hero">
+  <h1>AI Arcade 上云指南</h1>
+  <p class="subtitle">从零到上线，全程跟着点鼠标。不需要懂服务器，不需要写复杂命令，5 分钟让你的游戏大厅在互联网上跑起来。</p>
+  <div class="badges">
+    <span class="badge">Zeabur 免费部署</span>
+    <span class="badge">GitHub 一键推送</span>
+    <span class="badge">智谱 AI 驱动</span>
+    <span class="badge">无需服务器知识</span>
+  </div>
+</header>
+
+<!-- ============================================================
+     进度导航
+     ============================================================ -->
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#overview"><span class="num">0</span>总览</a>
+    <a href="#prereq"><span class="num">1</span>准备工作</a>
+    <a href="#apikey"><span class="num">2</span>获取 AI Key</a>
+    <a href="#github"><span class="num">3</span>推送 GitHub</a>
+    <a href="#zeabur"><span class="num">4</span>Zeabur 部署</a>
+    <a href="#env"><span class="num">5</span>环境变量</a>
+    <a href="#volume"><span class="num">6</span>持久存储</a>
+    <a href="#domain"><span class="num">7</span>获取网址</a>
+    <a href="#trouble"><span class="num">8</span>故障排查</a>
+    <a href="#faq"><span class="num">9</span>常见问题</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     内容
+     ============================================================ -->
+<div class="wrapper">
+<div class="content">
+
+<!-- ============================================================
+     0. 总览
+     ============================================================ -->
+<section class="section" id="overview">
+  <div class="section-header">
+    <div class="section-number">0</div>
+    <div>
+      <h2>部署流程总览</h2>
+      <div class="step-label">先看全貌，心里有数</div>
+    </div>
+  </div>
+
+  <p>整个部署过程分 4 个阶段，每个阶段都有详细的图文指引。你只需要准备 <strong>3 样东西</strong>，然后跟着教程一步步操作即可。</p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-icon">🔑</div>
+      <div class="flow-title">获取 AI Key</div>
+      <div class="flow-desc">注册智谱 AI<br>拿到 API 密钥</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">📦</div>
+      <div class="flow-title">推送 GitHub</div>
+      <div class="flow-desc">把代码传到<br>GitHub 仓库</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">⚡</div>
+      <div class="flow-title">Zeabur 部署</div>
+      <div class="flow-desc">导入仓库<br>填入密钥<br>一键上线</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">🌐</div>
+      <div class="flow-title">分享网址</div>
+      <div class="flow-desc">拿到公网链接<br>发给朋友玩</div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <div class="callout-title">项目已经帮你准备好了什么？</div>
+      <p>你的项目已经内置了完整的部署配置，你<strong>不需要修改任何代码</strong>：</p>
+      <p>• <code>Dockerfile</code> — 多阶段构建，自动编译前后端并打包成生产镜像</p>
+      <p>• <code>.env.example</code> — 列出了所有需要的环境变量</p>
+      <p>• <code>push-to-github.sh</code> — 一键推送脚本，自动初始化 Git 并上传</p>
+      <p>• 后端启动时<strong>自动建表 + 自动插入游戏数据</strong>，无需手动操作数据库</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     1. 准备工作
+     ============================================================ -->
+<section class="section" id="prereq">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <div>
+      <h2>准备工作</h2>
+      <div class="step-label">只需要 3 个账号，全部免费</div>
+    </div>
+  </div>
+
+  <div class="checklist">
+    <h3>📋 你需要注册以下账号（全部免费）</h3>
+
+    <div class="checklist-item">
+      <div class="check-icon">✓</div>
+      <div class="check-text">
+        <strong>智谱 AI 账号</strong> — 提供 AI 大模型能力（GLM-4）<br>
+        注册地址：<a class="check-link" href="https://open.bigmodel.cn/" target="_blank">https://open.bigmodel.cn/</a>
+      </div>
+    </div>
+
+    <div class="checklist-item">
+      <div class="check-icon">✓</div>
+      <div class="check-text">
+        <strong>GitHub 账号</strong> — 用来存放代码<br>
+        注册地址：<a class="check-link" href="https://github.com/signup" target="_blank">https://github.com/signup</a>
+      </div>
+    </div>
+
+    <div class="checklist-item">
+      <div class="check-icon">✓</div>
+      <div class="check-text">
+        <strong>Zeabur 账号</strong> — 免费云部署平台（可用 GitHub 直接登录）<br>
+        注册地址：<a class="check-link" href="https://zeabur.com" target="_blank">https://zeabur.com</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">✅</div>
+    <div class="callout-body">
+      <div class="callout-title">小贴士</div>
+      <p>Zeabur 可以直接用 GitHub 账号登录，所以建议先注册 GitHub，再用 GitHub 登录 Zeabur，省得记两套密码。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     2. 获取 AI Key
+     ============================================================ -->
+<section class="section" id="apikey">
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <div>
+      <h2>获取智谱 AI API Key</h2>
+      <div class="step-label">这是让游戏"有大脑"的关键密钥</div>
+    </div>
+  </div>
+
+  <p>AI Arcade 的所有 AI 游戏都依赖智谱 AI 的 GLM 大模型。你需要获取一个 API Key，稍后填入 Zeabur 的环境变量中。</p>
+
+  <div class="step-card">
+    <h3><span class="icon">📝</span>注册并获取 API Key</h3>
+    <ol>
+      <li>打开 <a href="https://open.bigmodel.cn/" target="_blank" style="color:var(--primary);font-weight:600;">智谱 AI 开放平台</a>，点击右上角注册</li>
+      <li>注册完成后，进入「<strong>控制台</strong>」</li>
+      <li>在左侧菜单找到「<strong>API Keys</strong>」，点击进入</li>
+      <li>点击「<strong>添加新 API Key</strong>」按钮</li>
+      <li>给 Key 起个名字（比如 <code>ai-arcade</code>），点击确认</li>
+      <li>复制生成的 API Key（格式类似 <code>xxxxxxxx.xxxxxxxx</code>）</li>
+    </ol>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Key 只显示一次，请立即复制保存！</div>
+        <p>API Key 创建后只完整显示一次。请复制到记事本或密码管理器中保存好。如果丢了，只能重新创建一个。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">💰</span>关于费用（新用户有免费额度）</h3>
+    <p>智谱 AI 的 <code>glm-4-flash</code> 模型是<strong>免费的</strong>，本项目大部分游戏都使用这个模型。只有少数需要高智商的推理游戏（如侦探、狼人杀）会使用 <code>glm-4-plus</code>，这个模型按量计费，但新用户注册会赠送免费 token 额度，足够测试和初期使用。</p>
+    <p>在控制台的「<strong>财务中心</strong>」可以查看剩余额度。</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     3. 推送 GitHub
+     ============================================================ -->
+<section class="section" id="github">
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <div>
+      <h2>把代码推送到 GitHub</h2>
+      <div class="step-label">Zeabur 会从 GitHub 拉取代码进行部署</div>
+    </div>
+  </div>
+
+  <p>项目里已经准备好了一个<strong>一键推送脚本</strong> <code>push-to-github.sh</code>，你只需要先在 GitHub 网站上创建一个空仓库，然后运行这个脚本即可。</p>
+
+  <!-- 方法 A: 创建仓库 -->
+  <div class="step-card">
+    <h3><span class="icon">3.1</span>在 GitHub 上创建空仓库</h3>
+    <ol>
+      <li>登录 GitHub，点击右上角 <strong>+</strong> 号 → 选择「<strong>New repository</strong>」<br>
+        或直接访问 <a href="https://github.com/new" target="_blank" style="color:var(--primary);font-weight:600;">https://github.com/new</a></li>
+      <li>「Repository name」填入：<code>ai-arcade</code></li>
+      <li>「Description」可填：<code>AI 驱动的赛博朋克文字游戏大厅</code>（可留空）</li>
+      <li>可见性选择「<strong>Public</strong>」（公开，Zeabur 免费版需要公开仓库）</li>
+      <li><strong>不要</strong>勾选「Add a README file」「Add .gitignore」「Choose a license」</li>
+      <li>点击绿色的「<strong>Create repository</strong>」按钮</li>
+    </ol>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">为什么不能勾选 README？</div>
+        <p>如果勾选了 README，GitHub 会自动创建一个初始提交，这会导致推送时产生冲突。保持空仓库最简单。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方法 A: 脚本推送 -->
+  <div class="step-card">
+    <h3><span class="icon">3.2</span>运行一键推送脚本</h3>
+    <p>创建好仓库后，GitHub 会显示一个页面，上面有你的仓库地址（格式类似）：</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">你的仓库地址（示例）</span>
+      </div>
+      <pre><code>https://github.com/你的用户名/ai-arcade.git</code></pre>
+    </div>
+
+    <p>然后在项目根目录（<code>ai-arcade</code> 文件夹）打开终端，运行：</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">终端 — 在项目根目录运行</span>
+        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+      </div>
+      <pre><code>bash push-to-github.sh</code></pre>
+    </div>
+
+    <p>脚本会自动完成以下操作：</p>
+    <ul>
+      <li>✅ 检查 Git 是否安装</li>
+      <li>✅ 初始化 Git 仓库（如果还没初始化）</li>
+      <li>✅ 添加所有文件并提交</li>
+      <li>✅ 提示你粘贴 GitHub 仓库地址</li>
+      <li>✅ 推送代码到 GitHub</li>
+    </ul>
+
+    <div class="callout info">
+      <div class="callout-icon">🔐</div>
+      <div class="callout-body">
+        <div class="callout-title">推送时提示输入密码？</div>
+        <p>GitHub 已经不支持用账号密码推送了。你需要使用 <strong>Personal Access Token (PAT)</strong> 代替密码：</p>
+        <p>1. 访问 <a href="https://github.com/settings/tokens/new" target="_blank" style="color:var(--primary);font-weight:600;">GitHub Token 创建页</a></p>
+        <p>2. Note 填 <code>ai-arcade</code>，Expiration 选 <code>90 days</code></p>
+        <p>3. 勾选 <code>repo</code> 权限（整个 repo 那一排）</p>
+        <p>4. 点击底部「Generate token」，复制生成的 token</p>
+        <p>5. 推送时用户名填 GitHub 用户名，密码粘贴刚才的 token</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方法 B: GitHub Desktop -->
+  <div class="step-card">
+    <h3><span class="icon">🔀</span>备用方案：用 GitHub Desktop（纯图形界面）</h3>
+    <p>如果你完全不想碰命令行，可以用 GitHub Desktop 图形界面工具：</p>
+    <ol>
+      <li>下载安装 <a href="https://desktop.github.com/" target="_blank" style="color:var(--primary);font-weight:600;">GitHub Desktop</a></li>
+      <li>登录你的 GitHub 账号</li>
+      <li>点击「File」→「New Repository」</li>
+      <li>「Local path」选择你的 <code>ai-arcade</code> 项目文件夹</li>
+      <li>点击「Create Repository」</li>
+      <li>在左侧填写 commit 信息（如 <code>Initial commit</code>），点击「Commit to main」</li>
+      <li>点击顶部「Publish repository」按钮</li>
+      <li><strong>取消勾选</strong>「Keep this code private」，点击「Publish Repository」</li>
+    </ol>
+
+    <div class="callout tip">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">推荐使用脚本方案</div>
+        <p>虽然 GitHub Desktop 也不错，但 <code>push-to-github.sh</code> 脚本更快捷，而且后续更新代码时只需要再运行一次即可。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4. Zeabur 部署
+     ============================================================ -->
+<section class="section" id="zeabur">
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <div>
+      <h2>在 Zeabur 上部署</h2>
+      <div class="step-label">点几下鼠标，项目就上线了</div>
+    </div>
+  </div>
+
+  <p>代码推送到 GitHub 后，接下来在 Zeabur 上操作。整个过程都是图形界面，跟着点就行。</p>
+
+  <div class="step-card">
+    <h3><span class="icon">4.1</span>创建 Zeabur 项目</h3>
+    <ol>
+      <li>打开 <a href="https://zeabur.com" target="_blank" style="color:var(--primary);font-weight:600;">https://zeabur.com</a>，点击「Login」</li>
+      <li>选择「<strong>Continue with GitHub</strong>」，用 GitHub 账号登录</li>
+      <li>登录后进入 Dashboard，点击「<strong>New Project</strong>」</li>
+      <li>选择「<strong>Deploy from GitHub</strong>」</li>
+      <li>在列表中找到你刚推送的 <code>ai-arcade</code> 仓库，点击「<strong>Deploy</strong>」</li>
+      <li>Zeabur 会自动检测到 Dockerfile 并开始构建</li>
+    </ol>
+
+    <div class="callout info">
+      <div class="callout-icon">🔍</div>
+      <div class="callout-body">
+        <div class="callout-title">看不到仓库？</div>
+        <p>如果列表里没有你的仓库，点击「Configure GitHub Apps」授权 Zeabur 访问你的仓库。选择「All repositories」或指定 <code>ai-arcade</code> 仓库即可。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">4.2</span>等待构建完成</h3>
+    <p>Zeabur 会自动执行以下步骤（全程无需你操作）：</p>
+    <ul>
+      <li>📦 拉取 GitHub 代码</li>
+      <li>🔨 安装前后端依赖</li>
+      <li>🏗️ 编译 TypeScript + 构建前端</li>
+      <li>🚀 打包 Docker 镜像并启动</li>
+      <li>📊 自动建表 + 插入 12 款游戏数据</li>
+    </ul>
+    <p>构建过程大约需要 <strong>2-5 分钟</strong>。你可以在 Zeabur 的「Deployments」标签页实时查看构建日志。当状态变为绿色的「<strong>Running</strong>」时，说明部署成功了。</p>
+
+    <div class="callout warning">
+      <div class="callout-icon">⏳</div>
+      <div class="callout-body">
+        <div class="callout-title">第一次构建可能较慢</div>
+        <p>首次部署需要编译 <code>better-sqlite3</code> 原生模块，可能需要 3-5 分钟。后续重新部署会利用缓存，快很多。请耐心等待，不要中途取消。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">4.3</span>设置服务端口</h3>
+    <p>Zeabur 通常会自动检测到 <code>EXPOSE 3001</code> 并设置端口。如果没有自动检测到：</p>
+    <ol>
+      <li>在项目页面点击你的服务（Service）</li>
+      <li>找到「<strong>Networking</strong>」或「<strong>Ports</strong>」标签</li>
+      <li>确认端口 <code>3001</code> 已暴露</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================
+     5. 环境变量
+     ============================================================ -->
+<section class="section" id="env">
+  <div class="section-header">
+    <div class="section-number">5</div>
+    <div>
+      <h2>配置环境变量</h2>
+      <div class="step-label">填入你的 AI 密钥和其他配置</div>
+    </div>
+  </div>
+
+  <p>部署成功后，服务虽然能启动，但还没有 AI 密钥，游戏无法正常运行。你需要在 Zeabur 中添加环境变量。</p>
+
+  <div class="step-card">
+    <h3><span class="icon">5.1</span>在哪里添加环境变量</h3>
+    <ol>
+      <li>在 Zeabur Dashboard 中，点击你的项目</li>
+      <li>点击你的服务（Service）名称</li>
+      <li>选择「<strong>Variables</strong>」标签页</li>
+      <li>点击「<strong>Add Variable</strong>」按钮</li>
+      <li>逐条添加下面表格中的变量</li>
+    </ol>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">5.2</span>需要添加的环境变量列表</h3>
+    <p>下表中<strong style="color:var(--danger);">必填</strong>的变量必须添加，否则游戏无法运行。<strong style="color:var(--muted);">选填</strong>的有默认值，可以不填。</p>
+
+    <div class="env-table-wrap">
+      <table class="env-table">
+        <thead>
+          <tr>
+            <th>变量名</th>
+            <th>说明</th>
+            <th>示例值</th>
+            <th>必填</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="var-name">AI_SMART_API_KEY</td>
+            <td>智谱 AI Key（用于推理类游戏）</td>
+            <td>你的智谱 API Key</td>
+            <td><span class="var-required yes">必填</span></td>
+          </tr>
+          <tr>
+            <td class="var-name">AI_STANDARD_API_KEY</td>
+            <td>智谱 AI Key（用于标准游戏）</td>
+            <td>同上（可填同一个 Key）</td>
+            <td><span class="var-required yes">必填</span></td>
+          </tr>
+          <tr>
+            <td class="var-name">AI_CHEAP_API_KEY</td>
+            <td>智谱 AI Key（用于休闲游戏）</td>
+            <td>同上（可填同一个 Key）</td>
+            <td><span class="var-required yes">必填</span></td>
+          </tr>
+          <tr>
+            <td class="var-name">JWT_SECRET</td>
+            <td>用户登录令牌密钥</td>
+            <td>随机长字符串</td>
+            <td><span class="var-required yes">必填</span></td>
+          </tr>
+          <tr>
+            <td class="var-name">PORT</td>
+            <td>服务端口</td>
+            <td>3001</td>
+            <td><span class="var-required no">选填</span></td>
+          </tr>
+          <tr>
+            <td class="var-name">DB_PATH</td>
+            <td>数据库文件路径</td>
+            <td>/app/data/arcade.db</td>
+            <td><span class="var-required no">选填</span></td>
+          </tr>
+          <tr>
+            <td class="var-name">CORS_ORIGINS</td>
+            <td>跨域允许（生产环境同源，可留默认）</td>
+            <td>*</td>
+            <td><span class="var-required no">选填</span></td>
+          </tr>
+          <tr>
+            <td class="var-name">REGISTER_BONUS_COINS</td>
+            <td>新用户注册赠送积分</td>
+            <td>1000</td>
+            <td><span class="var-required no">选填</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">三个 AI Key 可以填同一个</div>
+        <p>本项目按游戏类型将 AI 请求分为 smart / standard / cheap 三个等级，但它们可以共用同一个智谱 API Key。你只需要从智谱平台复制一个 Key，粘贴三次即可。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">5.3</span>生成 JWT_SECRET</h3>
+    <p><code>JWT_SECRET</code> 是用户登录令牌的加密密钥，必须是一个随机的长字符串。你可以用以下方法生成：</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">方法一：浏览器控制台生成</span>
+        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+      </div>
+      <pre><code>// 打开浏览器，按 F12 打开控制台，粘贴并回车：
+crypto.randomUUID() + crypto.randomUUID()</code></pre>
+    </div>
+
+    <p>复制输出的字符串（类似 <code>a1b2c3d4-...-e5f6g7h8-...</code>），填入 <code>JWT_SECRET</code> 变量中。</p>
+
+    <div class="callout danger">
+      <div class="callout-icon">🔒</div>
+      <div class="callout-body">
+        <div class="callout-title">不要用简单的密码！</div>
+        <p><code>JWT_SECRET</code> 请务必使用随机字符串，不要用 <code>123456</code> 或 <code>password</code> 之类的弱密码，否则用户登录令牌可能被伪造。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模拟界面 -->
+  <div class="mockup">
+    <div class="mockup-browser">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <div class="url-bar">app.zeabur.com → 你的项目 → Variables</div>
+    </div>
+    <div class="mockup-body">
+      <div class="mockup-zeabur">
+        <div class="zeabur-nav">
+          <span>Overview</span>
+          <span class="active">Variables</span>
+          <span>Networking</span>
+          <span>Deployments</span>
+          <span>Logs</span>
+        </div>
+        <div class="zeabur-section-title">Environment Variables</div>
+        <div class="env-row">
+          <span class="ek">AI_SMART_API_KEY</span>
+          <span class="ev">••••••••••••••••••••</span>
+          <span class="badge-sm req">必填</span>
+        </div>
+        <div class="env-row">
+          <span class="ek">AI_STANDARD_API_KEY</span>
+          <span class="ev">••••••••••••••••••••</span>
+          <span class="badge-sm req">必填</span>
+        </div>
+        <div class="env-row">
+          <span class="ek">AI_CHEAP_API_KEY</span>
+          <span class="ev">••••••••••••••••••••</span>
+          <span class="badge-sm req">必填</span>
+        </div>
+        <div class="env-row">
+          <span class="ek">JWT_SECRET</span>
+          <span class="ev">a1b2c3d4-e5f6-...</span>
+          <span class="badge-sm req">必填</span>
+        </div>
+        <div class="env-row">
+          <span class="ek">PORT</span>
+          <span class="ev">3001</span>
+          <span class="badge-sm opt">选填</span>
+        </div>
+        <div class="env-row">
+          <span class="ek">DB_PATH</span>
+          <span class="ev">/app/data/arcade.db</span>
+          <span class="badge-sm opt">选填</span>
+        </div>
+        <div style="margin-top:16px;">
+          <span class="mockup-btn">+ Add Variable</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">🔄</div>
+    <div class="callout-body">
+      <div class="callout-title">添加完变量后会自动重新部署</div>
+      <p>Zeabur 在你添加或修改环境变量后会自动触发重新部署。请等待新的部署完成（状态变为 Running）后再继续下一步。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     6. 持久存储
+     ============================================================ -->
+<section class="section" id="volume">
+  <div class="section-header">
+    <div class="section-number">6</div>
+    <div>
+      <h2>配置持久存储</h2>
+      <div class="step-label">防止重新部署后数据丢失</div>
+    </div>
+  </div>
+
+  <p>本项目使用 SQLite 数据库存储用户数据、游戏记录等。默认情况下，Zeabur 每次重新部署都会创建全新的容器，导致数据库被清空。你需要挂载一个<strong>持久卷（Volume）</strong>来保存数据。</p>
+
+  <div class="callout warning">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <div class="callout-title">不做这一步会怎样？</div>
+      <p>如果不挂载持久卷，每次 Zeabur 重新部署（比如你改了环境变量、或 Zeabur 自动重启），所有用户注册数据和游戏记录都会丢失。虽然游戏数据会自动重新 Seed（所以游戏还能玩），但用户账号会消失。</p>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">6.1</span>添加持久卷</h3>
+    <ol>
+      <li>在 Zeabur Dashboard 中，点击你的服务（Service）</li>
+      <li>选择「<strong>Volumes</strong>」标签页</li>
+      <li>点击「<strong>Add Volume</strong>」</li>
+      <li>「Mount Path」填入：<code>/app/data</code></li>
+      <li>点击确认/保存</li>
+    </ol>
+
+    <div class="callout info">
+      <div class="callout-icon">📁</div>
+      <div class="callout-body">
+        <div class="callout-title">为什么是 /app/data？</div>
+        <p>Dockerfile 中设置了 <code>DB_PATH=/app/data/arcade.db</code>，数据库文件就存放在 <code>/app/data/</code> 目录下。把这个目录挂载为持久卷后，数据就会在重新部署时保留。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">6.2</span>关于 Zeabur 免费版的限制</h3>
+    <p>Zeabur 免费版（Starter Plan）有以下限制，对于个人项目和朋友间分享完全够用：</p>
+    <ul>
+      <li>📊 持久卷容量有限（通常 1-5GB，SQLite 足够）</li>
+      <li>⚡ 服务可能在不活跃时自动休眠，首次访问需要冷启动（等待 10-30 秒）</li>
+      <li>🌐 默认提供 <code>zeabur.app</code> 子域名</li>
+    </ul>
+    <p>如果后续需要更强的性能或自定义域名，可以升级到付费计划。</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     7. 获取网址
+     ============================================================ -->
+<section class="section" id="domain">
+  <div class="section-header">
+    <div class="section-number">7</div>
+    <div>
+      <h2>获取你的公网网址</h2>
+      <div class="step-label">大功告成，分享给朋友吧！</div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">7.1</span>绑定域名</h3>
+    <ol>
+      <li>在 Zeabur Dashboard 中，点击你的服务（Service）</li>
+      <li>选择「<strong>Networking</strong>」标签页</li>
+      <li>找到「<strong>Generate Domain</strong>」按钮，点击它</li>
+      <li>Zeabur 会自动生成一个公网域名，格式类似：<code>ai-arcade-xxxx.zeabur.app</code></li>
+      <li>你也可以在输入框中自定义子域名前缀（如 <code>my-arcade</code>）</li>
+    </ol>
+
+    <div class="callout tip">
+      <div class="callout-icon">🎉</div>
+      <div class="callout-body">
+        <div class="callout-title">恭喜！你的游戏大厅已经上线了！</div>
+        <p>打开浏览器访问你的域名，你应该能看到赛博朋克风格的游戏大厅首页，里面已经有 12 款游戏可以玩了。把这个网址发给你的朋友，他们注册账号后就能和你一起玩！</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">7.2</span>验证部署是否成功</h3>
+    <p>打开你的域名后，检查以下几点确认一切正常：</p>
+    <ul>
+      <li>✅ <strong>首页能打开</strong> — 看到赛博朋克风格的游戏大厅</li>
+      <li>✅ <strong>游戏列表加载</strong> — 显示 12 款游戏卡片</li>
+      <li>✅ <strong>能注册账号</strong> — 点击注册，填写用户名密码</li>
+      <li>✅ <strong>能开始游戏</strong> — 点击任意 AI 游戏，能进入对话</li>
+      <li>✅ <strong>AI 能回复</strong> — 发送消息后，AI 能正常回复内容</li>
+    </ul>
+
+    <p>如果以上都正常，部署就完全成功了！如果有问题，请查看下一节的故障排查。</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🧪</div>
+      <div class="callout-body">
+        <div class="callout-title">快速健康检查</div>
+        <p>在浏览器中访问 <code>你的域名/health</code>，如果返回类似 <code>{"status":"ok"}</code> 的 JSON，说明后端服务正常运行。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     8. 故障排查
+     ============================================================ -->
+<section class="section" id="trouble">
+  <div class="section-header">
+    <div class="section-number">8</div>
+    <div>
+      <h2>故障排查</h2>
+      <div class="step-label">遇到问题别慌，这里有解决方案</div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">🔍</span>如何查看日志</h3>
+    <p>遇到问题时，第一步是查看服务日志：</p>
+    <ol>
+      <li>在 Zeabur Dashboard 中，点击你的服务（Service）</li>
+      <li>选择「<strong>Logs</strong>」标签页</li>
+      <li>查看最近的日志输出，寻找红色错误信息</li>
+    </ol>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">❌</span>构建失败（Build Failed）</h3>
+    <div class="callout danger">
+      <div class="callout-icon">🔥</div>
+      <div class="callout-body">
+        <div class="callout-title">常见原因</div>
+        <p><strong>1. 依赖安装失败</strong> — 检查 <code>package-lock.json</code> 是否已提交到 GitHub</p>
+        <p><strong>2. TypeScript 编译错误</strong> — 在本地运行 <code>cd server && npm run build</code> 检查是否有报错</p>
+        <p><strong>3. better-sqlite3 编译失败</strong> — Dockerfile 已安装编译工具链，通常不会出问题。如果失败，尝试在 Zeabur 中重新触发部署</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">❌</span>服务启动后立即崩溃</h3>
+    <div class="callout danger">
+      <div class="callout-icon">🔥</div>
+      <div class="callout-body">
+        <div class="callout-title">常见原因</div>
+        <p><strong>1. 缺少必填环境变量</strong> — 检查 <code>AI_SMART_API_KEY</code>、<code>AI_STANDARD_API_KEY</code>、<code>AI_CHEAP_API_KEY</code>、<code>JWT_SECRET</code> 是否都已添加</p>
+        <p><strong>2. 数据库目录不存在</strong> — 确认 <code>DB_PATH</code> 设置为 <code>/app/data/arcade.db</code>，且已挂载持久卷到 <code>/app/data</code></p>
+        <p><strong>3. 端口冲突</strong> — 确认 <code>PORT</code> 设置为 <code>3001</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">❌</span>页面打开是白屏</h3>
+    <div class="callout warning">
+      <div class="callout-icon">🔧</div>
+      <div class="callout-body">
+        <div class="callout-title">排查步骤</div>
+        <p>1. 访问 <code>你的域名/health</code>，如果返回 JSON 说明后端正常，问题在前端</p>
+        <p>2. 按 F12 打开浏览器控制台，查看是否有 404 或 CORS 错误</p>
+        <p>3. 如果是 CORS 错误，添加环境变量 <code>CORS_ORIGINS=*</code></p>
+        <p>4. 如果是 404，确认 Zeabur 的 Networking 中已生成域名且指向端口 3001</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">❌</span>游戏对话没有回复 / 报错</h3>
+    <div class="callout warning">
+      <div class="callout-icon">🔧</div>
+      <div class="callout-body">
+        <div class="callout-title">排查步骤</div>
+        <p>1. 检查智谱 AI 控制台，确认 API Key 是否有效、额度是否充足</p>
+        <p>2. 在 Zeabur Logs 中查看是否有 AI 请求失败的错误日志</p>
+        <p>3. 确认三个 <code>AI_*_API_KEY</code> 变量都填写了正确的 Key</p>
+        <p>4. 确认 <code>AI_SMART_BASE_URL</code> 等变量设置为 <code>https://open.bigmodel.cn/api/paas/v4</code>（或留空使用默认值）</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <h3><span class="icon">❌</span>重新部署后数据丢失</h3>
+    <div class="callout warning">
+      <div class="callout-icon">🔧</div>
+      <div class="callout-body">
+        <div class="callout-title">解决方案</div>
+        <p>这说明持久卷没有正确挂载。回到第 6 步，确认已在 Volumes 中添加了挂载路径为 <code>/app/data</code> 的持久卷。添加后需要重新部署一次。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     9. FAQ
+     ============================================================ -->
+<section class="section" id="faq">
+  <div class="section-header">
+    <div class="section-number">9</div>
+    <div>
+      <h2>常见问题</h2>
+      <div class="step-label">你可能想问的都在这里</div>
+    </div>
+  </div>
+
+  <details class="faq-item">
+    <summary>Zeabur 真的免费吗？会一直免费吗？</summary>
+    <div class="faq-answer">
+      Zeabur 提供免费的 Starter 计划，适合个人项目和小规模使用。免费版有资源限制（CPU、内存、存储），且服务可能在不活跃时自动休眠。对于朋友间分享的游戏大厅，免费版完全够用。如果后续需要更好的性能，可以随时升级到付费计划。
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>智谱 AI 的 API 调用要钱吗？</summary>
+    <div class="faq-answer">
+      智谱 AI 的 <code>glm-4-flash</code> 模型是免费的，本项目大部分游戏都使用这个模型。少数推理类游戏使用 <code>glm-4-plus</code>（按量计费），但新用户注册会赠送免费 token 额度。日常和朋友玩几局的花费非常低，通常几分钱级别。
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>我修改了代码，怎么更新线上版本？</summary>
+    <div class="faq-answer">
+      在本地修改代码后，运行 <code>bash push-to-github.sh</code> 重新推送到 GitHub。Zeabur 会自动检测到代码更新，自动触发重新部署。你不需要在 Zeabur 上做任何操作，等几分钟就能看到新版本上线。
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>可以用自己的域名吗？</summary>
+    <div class="faq-answer">
+      可以。在 Zeabur 的「Networking」标签页中，点击「Custom Domain」，输入你的域名，然后按照提示在你的域名 DNS 中添加 CNAME 记录指向 Zeabur 提供的地址即可。域名解析生效后（通常几分钟到几小时），就能通过自定义域名访问了。
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>数据库可以换成 MySQL 或 PostgreSQL 吗？</summary>
+    <div class="faq-answer">
+      本项目使用 SQLite，代码已做了抽象封装，理论上可以迁移到 PostgreSQL。但这需要修改数据库驱动和部分 SQL 语法，属于进阶操作。对于个人项目，SQLite + 持久卷的方案已经足够稳定。
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>用户数据安全吗？密码是怎么存储的？</summary>
+    <div class="faq-answer">
+      用户密码使用 <code>bcryptjs</code> 进行哈希加密存储，数据库中不保存明文密码。登录使用 JWT 令牌认证，密钥由你设置的 <code>JWT_SECRET</code> 保护。API 使用了 Helmet 安全中间件和速率限制，防止常见攻击。但请注意，免费版的 HTTPS 由 Zeabur 自动提供。
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>部署后第一次访问很慢怎么办？</summary>
+    <div class="faq-answer">
+      Zeabur 免费版的服务会在不活跃时自动休眠。第一次访问（冷启动）需要 10-30 秒唤醒。之后就正常了。如果希望服务一直运行不休眠，需要升级到付费计划。
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>我不想用 Zeabur，可以用其他平台吗？</summary>
+    <div class="faq-answer">
+      可以。项目已经包含标准的 <code>Dockerfile</code>，任何支持 Docker 部署的平台都能用，比如 Railway、Render、Fly.io、腾讯云容器服务等。部署流程类似：推送代码 → 连接平台 → 设置环境变量 → 挂载持久存储。只是各平台的具体操作界面不同。
+    </div>
+  </details>
+</section>
+
+</div>
+</div>
+
+<!-- ============================================================
+     底部
+     ============================================================ -->
+<footer class="footer">
+  <p>AI Arcade — AI 驱动的赛博朋克文字游戏大厅</p>
+  <p style="margin-top:8px;">由智谱 AI GLM-4 提供智能 · Zeabur 提供云部署 · GitHub 托管代码</p>
+  <p style="margin-top:12px;">遇到问题？查看上方<a href="#trouble" style="color:var(--accent);">故障排查</a>和<a href="#faq" style="color:var(--accent);">常见问题</a></p>
+</footer>
+
+<script>
+// 复制代码功能
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.classList.add('copied');
+    btn.textContent = '已复制 ✓';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.textContent = '复制';
+    }, 2000);
+  }).catch(() => {
+    // 降级方案
+    const textarea = document.createElement('textarea');
+    textarea.value = code;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    btn.classList.add('copied');
+    btn.textContent = '已复制 ✓';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.textContent = '复制';
+    }, 2000);
+  });
+}
+
+// 平滑滚动
+document.querySelectorAll('.toc a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// 检查清单点击切换
+document.querySelectorAll('.checklist-item').forEach(item => {
+  item.style.cursor = 'pointer';
+  item.addEventListener('click', () => {
+    item.classList.toggle('done');
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,499 @@
+@import "tailwindcss";
+
+/* ============================================================
+   AI Arcade — 赛博朋克主题全局样式 (v2 精装修版)
+   ============================================================ */
+
+/* ---- 霓虹色变量 ---- */
+@theme {
+  --color-neon-cyan: #00f0ff;
+  --color-neon-magenta: #ff00ff;
+  --color-neon-purple: #b44dff;
+  --color-neon-green: #00ff88;
+  --color-neon-yellow: #ffe600;
+  --color-bg-dark: #0a0a0f;
+  --color-bg-card: #111122;
+  --color-bg-input: #1a1a2e;
+  --color-border-neon: #1e1e3a;
+  --color-text-primary: #e0e0f0;
+  --color-text-secondary: #8888aa;
+  --font-display: "Orbitron", "Rajdhani", sans-serif;
+  --font-body: "Rajdhani", "Inter", sans-serif;
+}
+
+/* ---- 基础样式重置 (放入 @layer base 以允许 Tailwind utilities 覆盖) ---- */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    background: #06060c;
+    color: #e0e0f0;
+    font-family: "Rajdhani", "Inter", system-ui, sans-serif;
+    overflow: hidden;
+  }
+}
+
+/* ---- 滚动条美化 ---- */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #2a2a4a, #1a1a3a);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #00f0ff44, #ff00ff44);
+}
+
+/* ============================================================
+   1. 动态背景层 — 径向渐变霓虹光晕 + 网格线 + 扫描线
+   ============================================================ */
+
+.cyber-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 径向渐变光晕层 */
+.cyber-bg__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 20%, rgba(0, 240, 255, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 75%, rgba(255, 0, 255, 0.11) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 35% at 50% 100%, rgba(180, 77, 255, 0.09) 0%, transparent 50%),
+    radial-gradient(ellipse 35% 30% at 90% 10%, rgba(0, 240, 255, 0.07) 0%, transparent 50%);
+  animation: glow-drift 20s ease-in-out infinite;
+}
+
+/* 网格线纹理层 — 7% 透明度，径向遮罩 */
+.cyber-bg__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.07) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 90%);
+}
+
+/* 扫描线纹理层 — 复古 CRT 感 */
+.cyber-bg__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.025) 2px,
+    rgba(255, 255, 255, 0.025) 4px
+  );
+}
+
+@keyframes glow-drift {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(20px, -10px) scale(1.05);
+  }
+  66% {
+    transform: translate(-15px, 15px) scale(0.98);
+  }
+}
+
+/* ============================================================
+   2. 全局霓虹发光动画
+   ============================================================ */
+
+@keyframes neon-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px #00f0ff) drop-shadow(0 0 8px #00f0ff);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px #00f0ff) drop-shadow(0 0 16px #00f0ff);
+  }
+}
+
+@keyframes neon-pulse-magenta {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px #ff00ff) drop-shadow(0 0 8px #ff00ff);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px #ff00ff) drop-shadow(0 0 16px #ff00ff);
+  }
+}
+
+@keyframes neon-pulse-purple {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px #b44dff) drop-shadow(0 0 8px #b44dff);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px #b44dff) drop-shadow(0 0 16px #b44dff);
+  }
+}
+
+@keyframes neon-pulse-yellow {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px #ffe600) drop-shadow(0 0 8px #ffe600);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px #ffe600) drop-shadow(0 0 16px #ffe600);
+  }
+}
+
+@keyframes breathe {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ---- 工具类 ---- */
+.animate-neon-pulse { animation: neon-pulse 2s ease-in-out infinite; }
+.animate-neon-pulse-magenta { animation: neon-pulse-magenta 2s ease-in-out infinite; }
+.animate-neon-pulse-purple { animation: neon-pulse-purple 2.5s ease-in-out infinite; }
+.animate-neon-pulse-yellow { animation: neon-pulse-yellow 2s ease-in-out infinite; }
+.animate-breathe { animation: breathe 3s ease-in-out infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.3s ease-out; }
+.animate-slide-in-right { animation: slide-in-right 0.3s ease-out; }
+
+/* ============================================================
+   3. 玻璃拟态 (Glassmorphism) — 半透明 + backdrop-blur
+   ============================================================ */
+
+/* 通用玻璃面板 */
+.glass-panel {
+  background: rgba(20, 20, 40, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 游戏卡片玻璃拟态 — 更通透，让背景光晕透出 */
+.glass-card {
+  background: rgba(20, 20, 42, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 240, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* 对话气泡玻璃拟态 */
+.glass-bubble {
+  background: rgba(30, 30, 60, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 240, 255, 0.18);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.35), 0 0 8px rgba(0, 240, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ============================================================
+   4. 卡片悬停特效 — 霓虹灯通电爆发
+   ============================================================ */
+
+/* 霓虹爆发动画：Hover 瞬间亮度爆发，然后回落到稳定发光 */
+@keyframes neon-burst-cyan {
+  0% {
+    border-color: rgba(0, 240, 255, 0.3);
+    box-shadow: 0 0 0px rgba(0, 240, 255, 0);
+  }
+  15% {
+    border-color: rgba(0, 240, 255, 1);
+    box-shadow:
+      0 0 25px rgba(0, 240, 255, 0.6),
+      0 0 50px rgba(0, 240, 255, 0.3),
+      inset 0 0 20px rgba(0, 240, 255, 0.1);
+  }
+  100% {
+    border-color: rgba(0, 240, 255, 0.8);
+    box-shadow:
+      0 0 15px rgba(0, 240, 255, 0.35),
+      0 0 30px rgba(0, 240, 255, 0.15),
+      inset 0 0 12px rgba(0, 240, 255, 0.06);
+  }
+}
+
+@keyframes neon-burst-magenta {
+  0% {
+    border-color: rgba(255, 0, 255, 0.3);
+    box-shadow: 0 0 0px rgba(255, 0, 255, 0);
+  }
+  15% {
+    border-color: rgba(255, 0, 255, 1);
+    box-shadow:
+      0 0 25px rgba(255, 0, 255, 0.6),
+      0 0 50px rgba(255, 0, 255, 0.3),
+      inset 0 0 20px rgba(255, 0, 255, 0.1);
+  }
+  100% {
+    border-color: rgba(255, 0, 255, 0.8);
+    box-shadow:
+      0 0 15px rgba(255, 0, 255, 0.35),
+      0 0 30px rgba(255, 0, 255, 0.15),
+      inset 0 0 12px rgba(255, 0, 255, 0.06);
+  }
+}
+
+.neon-border-cyan {
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.neon-border-cyan:hover {
+  animation: neon-burst-cyan 0.6s ease-out forwards;
+}
+
+.neon-border-magenta {
+  border: 1px solid rgba(255, 0, 255, 0.3);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.neon-border-magenta:hover {
+  animation: neon-burst-magenta 0.6s ease-out forwards;
+}
+
+/* ============================================================
+   5. 按钮按压反馈 — 实体按键手感
+   ============================================================ */
+
+/* 通用按压下沉效果 */
+.btn-press {
+  transition: all 0.15s ease;
+}
+.btn-press:active {
+  transform: translateY(2px) scale(0.97);
+  filter: brightness(0.8);
+}
+
+/* 霓虹按钮按压 — 光效收缩 */
+.btn-neon-press {
+  transition: all 0.15s ease;
+}
+.btn-neon-press:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.3), 0 0 0px rgba(0, 240, 255, 0);
+  filter: brightness(0.75);
+}
+
+/* ============================================================
+   6. 打字机呼吸光标 — 方块 + 呼吸效果
+   ============================================================ */
+
+@keyframes cursor-breathe {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scaleY(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.2);
+  }
+}
+
+.cursor-block {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  animation: cursor-breathe 0.8s ease-in-out infinite;
+}
+
+/* 青色主题光标 */
+.cursor-block--cyan {
+  background: #00f0ff;
+  box-shadow: 0 0 6px rgba(0, 240, 255, 0.8), 0 0 12px rgba(0, 240, 255, 0.4);
+}
+
+/* 品红主题光标 */
+.cursor-block--magenta {
+  background: #ff00ff;
+  box-shadow: 0 0 6px rgba(255, 0, 255, 0.8), 0 0 12px rgba(255, 0, 255, 0.4);
+}
+
+/* 紫色主题光标 */
+.cursor-block--purple {
+  background: #b44dff;
+  box-shadow: 0 0 6px rgba(180, 77, 255, 0.8), 0 0 12px rgba(180, 77, 255, 0.4);
+}
+
+/* 旧版简单闪烁（保留兼容） */
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.animate-cursor-blink { animation: cursor-blink 0.8s step-end infinite; }
+
+/* ============================================================
+   7. 输入框聚焦流光动画 — 向外扩散光环
+   ============================================================ */
+
+@keyframes focus-glow-spread {
+  0% {
+    box-shadow:
+      0 0 0px rgba(0, 240, 255, 0),
+      0 0 0px rgba(0, 240, 255, 0);
+  }
+  50% {
+    box-shadow:
+      0 0 20px rgba(0, 240, 255, 0.3),
+      0 0 40px rgba(0, 240, 255, 0.1);
+  }
+  100% {
+    box-shadow:
+      0 0 12px rgba(0, 240, 255, 0.2),
+      0 0 24px rgba(0, 240, 255, 0.08);
+  }
+}
+
+.input-focus-glow {
+  transition: border-color 0.3s ease;
+}
+.input-focus-glow:focus {
+  border-color: rgba(0, 240, 255, 0.6);
+  animation: focus-glow-spread 1.2s ease-out forwards;
+}
+
+/* 聚焦时的流光环（伪元素方案，配合 wrapper 使用） */
+.input-flow-wrapper {
+  position: relative;
+}
+.input-flow-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 12px;
+  padding: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 240, 255, 0.5),
+    rgba(255, 0, 255, 0.3),
+    transparent
+  );
+  background-size: 200% 100%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.input-flow-wrapper:focus-within::before {
+  opacity: 1;
+  animation: flow-rotate 3s linear infinite;
+}
+
+@keyframes flow-rotate {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============================================================
+   8. 文字发光
+   ============================================================ */
+
+.text-glow-cyan {
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6), 0 0 20px rgba(0, 240, 255, 0.3);
+}
+.text-glow-magenta {
+  text-shadow: 0 0 10px rgba(255, 0, 255, 0.6), 0 0 20px rgba(255, 0, 255, 0.3);
+}
+.text-glow-purple {
+  text-shadow: 0 0 10px rgba(180, 77, 255, 0.6), 0 0 20px rgba(180, 77, 255, 0.3);
+}
+.text-glow-yellow {
+  text-shadow: 0 0 10px rgba(255, 230, 0, 0.6), 0 0 20px rgba(255, 230, 0, 0.3);
+}
+
+/* ============================================================
+   9. 线索突破弹窗动画 — 从顶部弹出 + 缩放
+   ============================================================ */
+
+@keyframes breakthrough-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20px) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, 4px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.animate-breakthrough-pop {
+  animation: breakthrough-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* ============================================================
+   10. 热门游戏金色流光边框 — 脉动金光特效
+   ============================================================ */
+
+@keyframes hot-gold-glow {
+  0%, 100% {
+    border-color: rgba(255, 200, 0, 0.4);
+    box-shadow:
+      0 0 10px rgba(255, 200, 0, 0.2),
+      0 0 20px rgba(255, 180, 0, 0.08),
+      inset 0 0 6px rgba(255, 200, 0, 0.04);
+  }
+  50% {
+    border-color: rgba(255, 215, 0, 0.95);
+    box-shadow:
+      0 0 20px rgba(255, 200, 0, 0.5),
+      0 0 40px rgba(255, 180, 0, 0.22),
+      inset 0 0 12px rgba(255, 200, 0, 0.1);
+  }
+}
+
+.hot-gold-border {
+  border: 1px solid rgba(255, 200, 0, 0.4);
+  animation: hot-gold-glow 2.5s ease-in-out infinite;
+}
+
+/* Hover 时加快脉动频率，增强金色爆发感 */
+.hot-gold-border:hover {
+  animation: hot-gold-glow 1.5s ease-in-out infinite;
+}
